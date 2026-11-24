@@ -299,6 +299,13 @@ func newProxy(upstream string, public *net.TCPAddr, upstreamIdle time.Duration, 
 		// sent (pr.In). It runs once per request, before anything goes to Node.
 		Rewrite: func(pr *httputil.ProxyRequest) {
 			fw.rewrite(pr)
+			// Node parity: Node gives the app the trailer fields of a chunked
+			// request body (req.trailers). Go's server fills them in on
+			// pr.In.Trailer once the body has been read to its end, but pr.Out
+			// starts with a copy of that map, which stays empty, and the
+			// Transport writes the trailers from pr.Out.Trailer after the body.
+			// Sharing the map sends the values Go's server read.
+			pr.Out.Trailer = pr.In.Trailer
 			// Connect to Node. Node sees the client's address on the socket it reads the request
 			// from (restoreSwitchyardConnection), so a connection to Node must
 			// only ever carry one client's requests. Each client connection has
