@@ -359,17 +359,23 @@ fn path_join<'a>(arena: &'a Bump, args: BumpVec<'a, JsValue<'a>>) -> JsValue<'a>
     let mut result = segments;
     result.push(first);
     for part in iter {
-        let is_str = part.as_str().is_some();
-        if last_is_str && is_str {
+        if last_is_str {
+            // A static part is always followed by a separator, even when the next
+            // part is dynamic: `path.join(dir, x)` becomes `dir/<x>`. Making it
+            // optional would let `dir<x>` also match sibling paths that merely
+            // share the prefix, like `dir-other/file`. When `x` is empty at
+            // runtime the result is `dir/`, which still covers the same files.
             result.push(rcstr!("/").into());
         } else {
+            // A dynamic part may be empty at runtime, in which case `path.join`
+            // drops the separator after it.
             result.push(JsValue::alternatives(BumpVec::from_iter_in(
                 arena,
                 [rcstr!("/").into(), rcstr!("").into()],
             )));
         }
+        last_is_str = part.as_str().is_some();
         result.push(part);
-        last_is_str = is_str;
     }
     JsValue::concat(BumpVec::from_iter_in(arena, result))
 }
