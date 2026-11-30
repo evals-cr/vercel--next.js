@@ -1,5 +1,9 @@
 a (const after eval) = FreeVar(require)("foo")
 
+branch (const after eval) = ("other.json" | `/${dyn}`)
+
+dyn (const after eval) = FreeVar(process)["argv"][2]
+
 p1 (const after eval) = FreeVar(require)("path")
 
 path (const after eval) = FreeVar(require)("path")
@@ -12,6 +16,10 @@ path_join3 (const after eval) = module<path, {}>["join"]
 
 path_join4 (const after eval) = await(FreeVar(import)("path"))["join"]
 
+z10_joined (const after eval) = path["join"]("foo", `pnpapi-${dyn}`)
+
+z11_joined (const after eval) = path["join"]("foo", branch)
+
 z1_joined (const after eval) = path["join"]("foo", "bar")
 
 z2_joined (const after eval) = path["join"]("foo/", "bar")
@@ -21,3 +29,11 @@ z3_joined (const after eval) = path["join"]("foo", "/bar")
 z4_joined (const after eval) = path["join"]("foo/", "/bar")
 
 z5_joined (const after eval) = path["join"]("foo", "bar", "..", "baz", FreeVar(global), "..", "foo")
+
+z6_joined (const after eval) = path["join"]("foo", dyn)
+
+z7_joined (const after eval) = path["join"]("foo", (dyn ?? "other.json"))
+
+z8_joined (const after eval) = path["join"]("foo", (dyn || "other.json"))
+
+z9_joined (const after eval) = path["join"]("foo", (dyn ? `/${dyn}` : "other.json"))

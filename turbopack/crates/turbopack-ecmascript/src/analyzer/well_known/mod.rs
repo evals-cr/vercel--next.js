@@ -356,52 +356,24 @@ fn path_join<'a>(arena: &'a Bump, args: BumpVec<'a, JsValue<'a>>) -> JsValue<'a>
     // Each alternative is a list of parts to concatenate, plus whether its last
     // part is a constant string. Alternatives are only introduced for a dynamic
     // part that follows a static one, see below.
-    let mut alternatives: SmallVec<[(SmallVec<[JsValue<'a>; 16]>, bool); 2]> = SmallVec::new();
+    let mut alternatives: PathJoinAlternatives<'a> = SmallVec::new();
     let first_is_str = first.as_str().is_some();
     let mut first_parts = SmallVec::new();
     first_parts.push(first);
     alternatives.push((first_parts, first_is_str));
     for part in iter {
-        let is_str = part.as_str().is_some();
-        // Whether the part is known to never be an empty string, e.g. because it
-        // contains a non-empty constant or is `x || 'default'`.
-        let is_non_empty = part.is_truthy() == Some(true) || part.is_empty_string() == Some(false);
-        let may_split = alternatives.len() * 2 <= PATH_JOIN_MAX_ALTERNATIVES;
-        let mut new_alternatives: SmallVec<[(SmallVec<[JsValue<'a>; 16]>, bool); 2]> =
-            SmallVec::new();
-        for (mut parts, last_is_str) in alternatives {
-            if last_is_str && starts_with_slash(&part) {
-                // The part brings its own separator, e.g. `` `/${x}` ``.
-                parts.push(part.clone_in(arena));
-                new_alternatives.push((parts, is_str));
-            } else if last_is_str && (is_str || is_non_empty) {
-                parts.push(rcstr!("/").into());
-                parts.push(part.clone_in(arena));
-                new_alternatives.push((parts, is_str));
-            } else if last_is_str && may_split {
-                // A dynamic part after a static one is either empty at runtime, so
-                // `path.join` drops it together with its separator, or joined with a
-                // mandatory `/`: `<prefix>` | `<prefix>/<part>`. An optional
-                // separator (`<prefix><part>`) would also match sibling paths that
-                // merely share the prefix, like `<dir>-other/file` for
-                // `path.join(<dir>, x)`.
-                let mut with_part = SmallVec::with_capacity(parts.len() + 2);
-                with_part.extend(parts.iter().map(|p| p.clone_in(arena)));
-                with_part.push(rcstr!("/").into());
-                with_part.push(part.clone_in(arena));
-                new_alternatives.push((with_part, false));
-                new_alternatives.push((parts, true));
-            } else {
-                // After a dynamic part, which may be empty at runtime, the separator
-                // is optional. This is also the fallback once there are too many
-                // alternatives.
-                parts.push(JsValue::alternatives(BumpVec::from_iter_in(
-                    arena,
-                    [rcstr!("/").into(), rcstr!("").into()],
-                )));
-                parts.push(part.clone_in(arena));
-                new_alternatives.push((parts, is_str));
-            }
+        let mut new_alternatives: PathJoinAlternatives<'a> = SmallVec::new();
+        let count = alternatives.len();
+        for (parts, last_is_str) in alternatives {
+            path_join_part(
+                arena,
+                parts,
+                last_is_str,
+                &part,
+                false,
+                count,
+                &mut new_alternatives,
+            );
         }
         alternatives = new_alternatives;
     }
@@ -415,15 +387,124 @@ fn path_join<'a>(arena: &'a Bump, args: BumpVec<'a, JsValue<'a>>) -> JsValue<'a>
     }
 }
 
-/// Limits how many alternatives [`path_join`] creates for dynamic parts that
-/// follow a static part, as each such part doubles their number.
+/// The alternatives [`path_join`] builds: lists of parts to concatenate, each
+/// with whether its last part is a constant string.
+type PathJoinAlternatives<'a> = SmallVec<[(SmallVec<[JsValue<'a>; 16]>, bool); 2]>;
+
+/// Limits how many alternatives [`path_join`] creates, as each dynamic part that
+/// follows a static part can double their number.
 const PATH_JOIN_MAX_ALTERNATIVES: usize = 8;
 
-/// Whether a dynamic [`path_join`] part is known to start with `/`.
-fn starts_with_slash(part: &JsValue<'_>) -> bool {
+/// Appends `part` to the alternative `parts` (whose last part is a constant
+/// string if `last_is_str`) and pushes the resulting alternatives to `out`.
+/// `known_non_empty` is set when `part` is a branch of a value that is known to
+/// be non-empty. `count` is the number of alternatives before this part.
+fn path_join_part<'a>(
+    arena: &'a Bump,
+    mut parts: SmallVec<[JsValue<'a>; 16]>,
+    last_is_str: bool,
+    part: &JsValue<'a>,
+    known_non_empty: bool,
+    count: usize,
+    out: &mut PathJoinAlternatives<'a>,
+) {
+    let is_str = part.as_str().is_some();
+    // Whether the part is known to never be an empty string, e.g. because it
+    // contains a non-empty constant or is `x || 'default'`.
+    let is_non_empty = known_non_empty
+        || is_str
+        || part.is_truthy() == Some(true)
+        || part.is_empty_string() == Some(false);
+    if !last_is_str {
+        // After a dynamic part, which may be empty at runtime, the separator is
+        // optional.
+        push_with_optional_separator(arena, &mut parts, part);
+        out.push((parts, is_str));
+        return;
+    }
+    match leading_slash(part) {
+        LeadingSlash::Always => {
+            // The part brings its own separator, e.g. `` `/${x}` ``.
+            parts.push(part.clone_in(arena));
+            out.push((parts, is_str));
+        }
+        LeadingSlash::Never if is_non_empty => {
+            parts.push(rcstr!("/").into());
+            parts.push(part.clone_in(arena));
+            out.push((parts, is_str));
+        }
+        LeadingSlash::Never if count * 2 <= PATH_JOIN_MAX_ALTERNATIVES => {
+            // A dynamic part after a static one is either empty at runtime, so
+            // `path.join` drops it together with its separator, or joined with a
+            // mandatory `/`: `<prefix>` | `<prefix>/<part>`. An optional separator
+            // (`<prefix><part>`) would also match sibling paths that merely share
+            // the prefix, like `<dir>-other/file` for `path.join(<dir>, x)`.
+            let mut with_part = SmallVec::with_capacity(parts.len() + 2);
+            with_part.extend(parts.iter().map(|p| p.clone_in(arena)));
+            with_part.push(rcstr!("/").into());
+            with_part.push(part.clone_in(arena));
+            out.push((with_part, false));
+            out.push((parts, true));
+        }
+        LeadingSlash::Mixed
+            if let JsValue::Alternatives { values, .. } = part
+                && count * values.len() * 2 <= PATH_JOIN_MAX_ALTERNATIVES =>
+        {
+            // Some branches start with `/` and some don't, e.g.
+            // `cond ? `/${x}` : 'file'`: join each branch separately.
+            let count = count * values.len();
+            for value in values.iter() {
+                let branch_parts = SmallVec::from_iter(parts.iter().map(|p| p.clone_in(arena)));
+                path_join_part(arena, branch_parts, true, value, is_non_empty, count, out);
+            }
+        }
+        _ => {
+            // Too many alternatives, or the leading `/` can't be determined: fall
+            // back to an optional separator, which over-approximates.
+            push_with_optional_separator(arena, &mut parts, part);
+            out.push((parts, is_str));
+        }
+    }
+}
+
+fn push_with_optional_separator<'a>(
+    arena: &'a Bump,
+    parts: &mut SmallVec<[JsValue<'a>; 16]>,
+    part: &JsValue<'a>,
+) {
+    parts.push(JsValue::alternatives(BumpVec::from_iter_in(
+        arena,
+        [rcstr!("/").into(), rcstr!("").into()],
+    )));
+    parts.push(part.clone_in(arena));
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum LeadingSlash {
+    /// The value is known to start with `/`.
+    Always,
+    /// The value doesn't start with a known `/`. A fully dynamic value is treated
+    /// like this, as a dynamic pattern doesn't match a leading `/` either.
+    Never,
+    /// Some alternatives start with `/`, and some don't.
+    Mixed,
+}
+
+/// Whether a [`path_join`] part starts with `/`.
+fn leading_slash(part: &JsValue<'_>) -> LeadingSlash {
     match part {
-        JsValue::Concat(_, parts) => parts.first().is_some_and(starts_with_slash),
-        _ => part.as_str().is_some_and(|s| s.starts_with('/')),
+        JsValue::Concat(_, parts) => parts.first().map_or(LeadingSlash::Never, leading_slash),
+        JsValue::Alternatives { values, .. } => {
+            let mut values = values.iter().map(leading_slash);
+            let first = values.next().unwrap_or(LeadingSlash::Never);
+            if values.all(|v| v == first) {
+                first
+            } else {
+                LeadingSlash::Mixed
+            }
+        }
+        _ if part.as_str().is_some_and(|s| s.starts_with('/')) => LeadingSlash::Always,
+        _ => LeadingSlash::Never,
     }
 }
 
@@ -1662,6 +1743,34 @@ mod tests {
         // `path.join('/dir', `/${x}`)` is `/dir/<x>`, not `/dir//<x>`.
         assert!(join_template_matches("/", "/dir/x"));
         assert!(!join_template_matches("/", "/dir-other/x"));
+    }
+
+    /// `path.join('/dir', cond ? `/${x}` : 'other.json')`: only some branches
+    /// bring their own `/`, so each branch is joined separately.
+    #[test]
+    fn mixed_leading_slash_alternatives() {
+        let matches = |value: &str| {
+            let arena = Bump::new();
+            let slash_template = JsValue::concat(BumpVec::from_iter_in(
+                &arena,
+                [
+                    JsValue::from("/"),
+                    JsValue::unknown_empty(false, "dynamic".into()),
+                ],
+            ));
+            let part = JsValue::alternatives(BumpVec::from_iter_in(
+                &arena,
+                [slash_template, JsValue::from("other.json")],
+            ));
+            let args = BumpVec::from_iter_in(&arena, [JsValue::from("/dir"), part]);
+            js_value_to_pattern(&path_join(&arena, args)).is_match(value)
+        };
+        assert!(matches("/dir/name.json"));
+        assert!(matches("/dir/other.json"));
+        assert!(!matches("/dir//name.json"));
+        assert!(!matches("/dir-other/name.json"));
+        // Both branches are non-empty.
+        assert!(!matches("/dir"));
     }
 
     /// Past the alternatives limit, `path_join` falls back to an optional

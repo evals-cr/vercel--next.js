@@ -912,8 +912,127 @@
         in_try: false,
         new: false,
     },
-    FreeVar {
-        var: "require",
+    Member {
+        obj: Member(
+            3,
+            FreeVar(
+                "process",
+            ),
+            Constant(
+                Str(
+                    Atom(
+                        "argv",
+                    ),
+                ),
+            ),
+        ),
+        prop: Constant(
+            Num(
+                ConstantNumber(
+                    2.0,
+                ),
+            ),
+        ),
+        base_effects: [
+            Member {
+                obj: FreeVar(
+                    "process",
+                ),
+                prop: Constant(
+                    Str(
+                        Atom(
+                            "argv",
+                        ),
+                    ),
+                ),
+                base_effects: [
+                    FreeVar {
+                        var: "process",
+                        ast_path: [
+                            Program(
+                                Module,
+                            ),
+                            Module(
+                                Body(
+                                    7,
+                                ),
+                            ),
+                            ModuleItem(
+                                Stmt,
+                            ),
+                            Stmt(
+                                Decl,
+                            ),
+                            Decl(
+                                Var,
+                            ),
+                            VarDecl(
+                                Decls(
+                                    0,
+                                ),
+                            ),
+                            VarDeclarator(
+                                Init,
+                            ),
+                            Expr(
+                                Member,
+                            ),
+                            MemberExpr(
+                                Obj,
+                            ),
+                            Expr(
+                                Member,
+                            ),
+                            MemberExpr(
+                                Obj,
+                            ),
+                            Expr(
+                                Ident,
+                            ),
+                        ],
+                        span: 363..370,
+                    },
+                ],
+                ast_path: [
+                    Program(
+                        Module,
+                    ),
+                    Module(
+                        Body(
+                            7,
+                        ),
+                    ),
+                    ModuleItem(
+                        Stmt,
+                    ),
+                    Stmt(
+                        Decl,
+                    ),
+                    Decl(
+                        Var,
+                    ),
+                    VarDecl(
+                        Decls(
+                            0,
+                        ),
+                    ),
+                    VarDeclarator(
+                        Init,
+                    ),
+                    Expr(
+                        Member,
+                    ),
+                    MemberExpr(
+                        Obj,
+                    ),
+                    Expr(
+                        Member,
+                    ),
+                ],
+                span: 363..375,
+                usage: Access,
+            },
+        ],
         ast_path: [
             Program(
                 Module,
@@ -921,6 +1040,54 @@
             Module(
                 Body(
                     7,
+                ),
+            ),
+            ModuleItem(
+                Stmt,
+            ),
+            Stmt(
+                Decl,
+            ),
+            Decl(
+                Var,
+            ),
+            VarDecl(
+                Decls(
+                    0,
+                ),
+            ),
+            VarDeclarator(
+                Init,
+            ),
+            Expr(
+                Member,
+            ),
+        ],
+        span: 363..378,
+        usage: Escapes,
+    },
+    Member {
+        obj: Variable(
+            (
+                "path",
+                #2,
+            ),
+        ),
+        prop: Constant(
+            Str(
+                Atom(
+                    "join",
+                ),
+            ),
+        ),
+        base_effects: [],
+        ast_path: [
+            Program(
+                Module,
+            ),
+            Module(
+                Body(
+                    8,
                 ),
             ),
             ModuleItem(
@@ -950,22 +1117,42 @@
                 Expr,
             ),
             Expr(
-                Ident,
+                Member,
             ),
         ],
-        span: 362..369,
+        span: 398..407,
+        usage: Escapes,
     },
-    Call {
-        func: FreeVar(
-            "require",
+    MemberCall {
+        obj: Variable(
+            (
+                "path",
+                #2,
+            ),
+        ),
+        prop: Constant(
+            Str(
+                Atom(
+                    "join",
+                ),
+            ),
         ),
         args: [
             Value(
                 Constant(
                     Str(
                         Atom(
-                            "path",
+                            "foo",
                         ),
+                    ),
+                ),
+                [],
+            ),
+            Value(
+                Variable(
+                    (
+                        "dyn",
+                        #2,
                     ),
                 ),
                 [],
@@ -977,7 +1164,7 @@
             ),
             Module(
                 Body(
-                    7,
+                    8,
                 ),
             ),
             ModuleItem(
@@ -1001,14 +1188,153 @@
                 Call,
             ),
         ],
-        span: 362..377,
+        span: 398..419,
         in_try: false,
         new: false,
     },
     Member {
         obj: Variable(
             (
-                "p1",
+                "path",
+                #2,
+            ),
+        ),
+        prop: Constant(
+            Str(
+                Atom(
+                    "join",
+                ),
+            ),
+        ),
+        base_effects: [],
+        ast_path: [
+            Program(
+                Module,
+            ),
+            Module(
+                Body(
+                    9,
+                ),
+            ),
+            ModuleItem(
+                Stmt,
+            ),
+            Stmt(
+                Decl,
+            ),
+            Decl(
+                Var,
+            ),
+            VarDecl(
+                Decls(
+                    0,
+                ),
+            ),
+            VarDeclarator(
+                Init,
+            ),
+            Expr(
+                Call,
+            ),
+            CallExpr(
+                Callee,
+            ),
+            Callee(
+                Expr,
+            ),
+            Expr(
+                Member,
+            ),
+        ],
+        span: 439..448,
+        usage: Escapes,
+    },
+    MemberCall {
+        obj: Variable(
+            (
+                "path",
+                #2,
+            ),
+        ),
+        prop: Constant(
+            Str(
+                Atom(
+                    "join",
+                ),
+            ),
+        ),
+        args: [
+            Value(
+                Constant(
+                    Str(
+                        Atom(
+                            "foo",
+                        ),
+                    ),
+                ),
+                [],
+            ),
+            Value(
+                Logical(
+                    3,
+                    NullishCoalescing,
+                    [
+                        Variable(
+                            (
+                                "dyn",
+                                #2,
+                            ),
+                        ),
+                        Constant(
+                            Str(
+                                Atom(
+                                    "other.json",
+                                ),
+                            ),
+                        ),
+                    ],
+                ),
+                [],
+            ),
+        ],
+        ast_path: [
+            Program(
+                Module,
+            ),
+            Module(
+                Body(
+                    9,
+                ),
+            ),
+            ModuleItem(
+                Stmt,
+            ),
+            Stmt(
+                Decl,
+            ),
+            Decl(
+                Var,
+            ),
+            VarDecl(
+                Decls(
+                    0,
+                ),
+            ),
+            VarDeclarator(
+                Init,
+            ),
+            Expr(
+                Call,
+            ),
+        ],
+        span: 439..476,
+        in_try: false,
+        new: false,
+    },
+    Member {
+        obj: Variable(
+            (
+                "path",
                 #2,
             ),
         ),
@@ -1047,10 +1373,732 @@
                 Init,
             ),
             Expr(
+                Call,
+            ),
+            CallExpr(
+                Callee,
+            ),
+            Callee(
+                Expr,
+            ),
+            Expr(
                 Member,
             ),
         ],
-        span: 458..465,
+        span: 496..505,
+        usage: Escapes,
+    },
+    MemberCall {
+        obj: Variable(
+            (
+                "path",
+                #2,
+            ),
+        ),
+        prop: Constant(
+            Str(
+                Atom(
+                    "join",
+                ),
+            ),
+        ),
+        args: [
+            Value(
+                Constant(
+                    Str(
+                        Atom(
+                            "foo",
+                        ),
+                    ),
+                ),
+                [],
+            ),
+            Value(
+                Logical(
+                    3,
+                    Or,
+                    [
+                        Variable(
+                            (
+                                "dyn",
+                                #2,
+                            ),
+                        ),
+                        Constant(
+                            Str(
+                                Atom(
+                                    "other.json",
+                                ),
+                            ),
+                        ),
+                    ],
+                ),
+                [],
+            ),
+        ],
+        ast_path: [
+            Program(
+                Module,
+            ),
+            Module(
+                Body(
+                    10,
+                ),
+            ),
+            ModuleItem(
+                Stmt,
+            ),
+            Stmt(
+                Decl,
+            ),
+            Decl(
+                Var,
+            ),
+            VarDecl(
+                Decls(
+                    0,
+                ),
+            ),
+            VarDeclarator(
+                Init,
+            ),
+            Expr(
+                Call,
+            ),
+        ],
+        span: 496..533,
+        in_try: false,
+        new: false,
+    },
+    Member {
+        obj: Variable(
+            (
+                "path",
+                #2,
+            ),
+        ),
+        prop: Constant(
+            Str(
+                Atom(
+                    "join",
+                ),
+            ),
+        ),
+        base_effects: [],
+        ast_path: [
+            Program(
+                Module,
+            ),
+            Module(
+                Body(
+                    11,
+                ),
+            ),
+            ModuleItem(
+                Stmt,
+            ),
+            Stmt(
+                Decl,
+            ),
+            Decl(
+                Var,
+            ),
+            VarDecl(
+                Decls(
+                    0,
+                ),
+            ),
+            VarDeclarator(
+                Init,
+            ),
+            Expr(
+                Call,
+            ),
+            CallExpr(
+                Callee,
+            ),
+            Callee(
+                Expr,
+            ),
+            Expr(
+                Member,
+            ),
+        ],
+        span: 553..562,
+        usage: Escapes,
+    },
+    MemberCall {
+        obj: Variable(
+            (
+                "path",
+                #2,
+            ),
+        ),
+        prop: Constant(
+            Str(
+                Atom(
+                    "join",
+                ),
+            ),
+        ),
+        args: [
+            Value(
+                Constant(
+                    Str(
+                        Atom(
+                            "foo",
+                        ),
+                    ),
+                ),
+                [],
+            ),
+            Value(
+                Tenary(
+                    6,
+                    Variable(
+                        (
+                            "dyn",
+                            #2,
+                        ),
+                    ),
+                    Concat(
+                        3,
+                        [
+                            Constant(
+                                Str(
+                                    Atom(
+                                        "/",
+                                    ),
+                                ),
+                            ),
+                            Variable(
+                                (
+                                    "dyn",
+                                    #2,
+                                ),
+                            ),
+                        ],
+                    ),
+                    Constant(
+                        Str(
+                            Atom(
+                                "other.json",
+                            ),
+                        ),
+                    ),
+                ),
+                [
+                    Conditional {
+                        condition: Variable(
+                            (
+                                "dyn",
+                                #2,
+                            ),
+                        ),
+                        kind: Ternary {
+                            then: EffectsBlock {
+                                effects: [],
+                                range: Exact(
+                                    AstPathId(
+                                        12,
+                                    ),
+                                ),
+                            },
+                            else: EffectsBlock {
+                                effects: [],
+                                range: Exact(
+                                    AstPathId(
+                                        13,
+                                    ),
+                                ),
+                            },
+                        },
+                        ast_path: [
+                            Program(
+                                Module,
+                            ),
+                            Module(
+                                Body(
+                                    11,
+                                ),
+                            ),
+                            ModuleItem(
+                                Stmt,
+                            ),
+                            Stmt(
+                                Decl,
+                            ),
+                            Decl(
+                                Var,
+                            ),
+                            VarDecl(
+                                Decls(
+                                    0,
+                                ),
+                            ),
+                            VarDeclarator(
+                                Init,
+                            ),
+                            Expr(
+                                Call,
+                            ),
+                            CallExpr(
+                                Args(
+                                    1,
+                                ),
+                            ),
+                            ExprOrSpread(
+                                Expr,
+                            ),
+                            Expr(
+                                Cond,
+                            ),
+                            CondExpr(
+                                Test,
+                            ),
+                        ],
+                        span: 570..600,
+                    },
+                ],
+            ),
+        ],
+        ast_path: [
+            Program(
+                Module,
+            ),
+            Module(
+                Body(
+                    11,
+                ),
+            ),
+            ModuleItem(
+                Stmt,
+            ),
+            Stmt(
+                Decl,
+            ),
+            Decl(
+                Var,
+            ),
+            VarDecl(
+                Decls(
+                    0,
+                ),
+            ),
+            VarDeclarator(
+                Init,
+            ),
+            Expr(
+                Call,
+            ),
+        ],
+        span: 553..601,
+        in_try: false,
+        new: false,
+    },
+    Member {
+        obj: Variable(
+            (
+                "path",
+                #2,
+            ),
+        ),
+        prop: Constant(
+            Str(
+                Atom(
+                    "join",
+                ),
+            ),
+        ),
+        base_effects: [],
+        ast_path: [
+            Program(
+                Module,
+            ),
+            Module(
+                Body(
+                    12,
+                ),
+            ),
+            ModuleItem(
+                Stmt,
+            ),
+            Stmt(
+                Decl,
+            ),
+            Decl(
+                Var,
+            ),
+            VarDecl(
+                Decls(
+                    0,
+                ),
+            ),
+            VarDeclarator(
+                Init,
+            ),
+            Expr(
+                Call,
+            ),
+            CallExpr(
+                Callee,
+            ),
+            Callee(
+                Expr,
+            ),
+            Expr(
+                Member,
+            ),
+        ],
+        span: 622..631,
+        usage: Escapes,
+    },
+    MemberCall {
+        obj: Variable(
+            (
+                "path",
+                #2,
+            ),
+        ),
+        prop: Constant(
+            Str(
+                Atom(
+                    "join",
+                ),
+            ),
+        ),
+        args: [
+            Value(
+                Constant(
+                    Str(
+                        Atom(
+                            "foo",
+                        ),
+                    ),
+                ),
+                [],
+            ),
+            Value(
+                Concat(
+                    3,
+                    [
+                        Constant(
+                            Str(
+                                Atom(
+                                    "pnpapi-",
+                                ),
+                            ),
+                        ),
+                        Variable(
+                            (
+                                "dyn",
+                                #2,
+                            ),
+                        ),
+                    ],
+                ),
+                [],
+            ),
+        ],
+        ast_path: [
+            Program(
+                Module,
+            ),
+            Module(
+                Body(
+                    12,
+                ),
+            ),
+            ModuleItem(
+                Stmt,
+            ),
+            Stmt(
+                Decl,
+            ),
+            Decl(
+                Var,
+            ),
+            VarDecl(
+                Decls(
+                    0,
+                ),
+            ),
+            VarDeclarator(
+                Init,
+            ),
+            Expr(
+                Call,
+            ),
+        ],
+        span: 622..655,
+        in_try: false,
+        new: false,
+    },
+    Member {
+        obj: Variable(
+            (
+                "path",
+                #2,
+            ),
+        ),
+        prop: Constant(
+            Str(
+                Atom(
+                    "join",
+                ),
+            ),
+        ),
+        base_effects: [],
+        ast_path: [
+            Program(
+                Module,
+            ),
+            Module(
+                Body(
+                    15,
+                ),
+            ),
+            ModuleItem(
+                Stmt,
+            ),
+            Stmt(
+                Decl,
+            ),
+            Decl(
+                Var,
+            ),
+            VarDecl(
+                Decls(
+                    0,
+                ),
+            ),
+            VarDeclarator(
+                Init,
+            ),
+            Expr(
+                Call,
+            ),
+            CallExpr(
+                Callee,
+            ),
+            Callee(
+                Expr,
+            ),
+            Expr(
+                Member,
+            ),
+        ],
+        span: 732..741,
+        usage: Escapes,
+    },
+    MemberCall {
+        obj: Variable(
+            (
+                "path",
+                #2,
+            ),
+        ),
+        prop: Constant(
+            Str(
+                Atom(
+                    "join",
+                ),
+            ),
+        ),
+        args: [
+            Value(
+                Constant(
+                    Str(
+                        Atom(
+                            "foo",
+                        ),
+                    ),
+                ),
+                [],
+            ),
+            Value(
+                Variable(
+                    (
+                        "branch",
+                        #2,
+                    ),
+                ),
+                [],
+            ),
+        ],
+        ast_path: [
+            Program(
+                Module,
+            ),
+            Module(
+                Body(
+                    15,
+                ),
+            ),
+            ModuleItem(
+                Stmt,
+            ),
+            Stmt(
+                Decl,
+            ),
+            Decl(
+                Var,
+            ),
+            VarDecl(
+                Decls(
+                    0,
+                ),
+            ),
+            VarDeclarator(
+                Init,
+            ),
+            Expr(
+                Call,
+            ),
+        ],
+        span: 732..756,
+        in_try: false,
+        new: false,
+    },
+    FreeVar {
+        var: "require",
+        ast_path: [
+            Program(
+                Module,
+            ),
+            Module(
+                Body(
+                    16,
+                ),
+            ),
+            ModuleItem(
+                Stmt,
+            ),
+            Stmt(
+                Decl,
+            ),
+            Decl(
+                Var,
+            ),
+            VarDecl(
+                Decls(
+                    0,
+                ),
+            ),
+            VarDeclarator(
+                Init,
+            ),
+            Expr(
+                Call,
+            ),
+            CallExpr(
+                Callee,
+            ),
+            Callee(
+                Expr,
+            ),
+            Expr(
+                Ident,
+            ),
+        ],
+        span: 770..777,
+    },
+    Call {
+        func: FreeVar(
+            "require",
+        ),
+        args: [
+            Value(
+                Constant(
+                    Str(
+                        Atom(
+                            "path",
+                        ),
+                    ),
+                ),
+                [],
+            ),
+        ],
+        ast_path: [
+            Program(
+                Module,
+            ),
+            Module(
+                Body(
+                    16,
+                ),
+            ),
+            ModuleItem(
+                Stmt,
+            ),
+            Stmt(
+                Decl,
+            ),
+            Decl(
+                Var,
+            ),
+            VarDecl(
+                Decls(
+                    0,
+                ),
+            ),
+            VarDeclarator(
+                Init,
+            ),
+            Expr(
+                Call,
+            ),
+        ],
+        span: 770..785,
+        in_try: false,
+        new: false,
+    },
+    Member {
+        obj: Variable(
+            (
+                "p1",
+                #2,
+            ),
+        ),
+        prop: Constant(
+            Str(
+                Atom(
+                    "join",
+                ),
+            ),
+        ),
+        base_effects: [],
+        ast_path: [
+            Program(
+                Module,
+            ),
+            Module(
+                Body(
+                    19,
+                ),
+            ),
+            ModuleItem(
+                Stmt,
+            ),
+            Stmt(
+                Decl,
+            ),
+            Decl(
+                Var,
+            ),
+            VarDecl(
+                Decls(
+                    0,
+                ),
+            ),
+            VarDeclarator(
+                Init,
+            ),
+            Expr(
+                Member,
+            ),
+        ],
+        span: 866..873,
         usage: Escapes,
     },
     Member {
@@ -1098,7 +2146,7 @@
                     ),
                     Module(
                         Body(
-                            11,
+                            20,
                         ),
                     ),
                     ModuleItem(
@@ -1128,7 +2176,7 @@
                         Ident,
                     ),
                 ],
-                span: 486..488,
+                span: 894..896,
                 usage: Access,
             },
         ],
@@ -1138,7 +2186,7 @@
             ),
             Module(
                 Body(
-                    11,
+                    20,
                 ),
             ),
             ModuleItem(
@@ -1162,7 +2210,7 @@
                 Member,
             ),
         ],
-        span: 486..493,
+        span: 894..901,
         usage: Escapes,
     },
     ImportedBinding {
@@ -1177,7 +2225,7 @@
             ),
             Module(
                 Body(
-                    12,
+                    21,
                 ),
             ),
             ModuleItem(
@@ -1201,7 +2249,7 @@
                 Ident,
             ),
         ],
-        span: 514..519,
+        span: 922..927,
         usage: Escapes,
     },
     DestructuredMember {
@@ -1230,7 +2278,7 @@
                 ),
             ),
         ),
-        span: 529..533,
+        span: 937..941,
         target_escapes: true,
     },
     DynamicImport {
@@ -1252,7 +2300,7 @@
             ),
             Module(
                 Body(
-                    13,
+                    22,
                 ),
             ),
             ModuleItem(
@@ -1282,7 +2330,7 @@
                 Call,
             ),
         ],
-        span: 556..570,
+        span: 964..978,
         in_try: false,
         export_usage: PartialNamespaceObject(
             [
